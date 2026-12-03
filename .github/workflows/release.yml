@@ -1,0 +1,77 @@
+
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux x86_64
+            runner: ubuntu-latest
+            asset: z64d-linux-x86_64
+
+          - name: Windows x86_64
+            runner: windows-latest
+            asset: z64d-windows-x86_64.exe
+
+          - name: macOS ARM64
+            runner: macos-latest
+            asset: z64d-macos-arm64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+
+      - name: Test
+        run: zig test main.zig
+
+      - name: Build
+        shell: bash
+        run: |
+          mkdir -p dist
+          zig build-exe main.zig -O ReleaseFast \
+            -femit-bin=dist/${{ matrix.asset }}
+
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/${{ matrix.asset }}
+
+  release:
+    name: Publish Release
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download binaries
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: Z64Decoder ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/*
+            LICENSE
