@@ -3,6 +3,7 @@
 
 ![Version](https://img.shields.io/badge/version-1.0.0-91b3da?style=flat-square)
 ![Made with Zig](https://img.shields.io/badge/Made%20with-Zig-f7a41d?style=flat-square&logo=zig&logoColor=white)
+![Latest Release](https://img.shields.io/github/v/release/Yuuneatcookies/Z64Decoder?style=flat-square&color=91b3da&label=latest%20release)
 ![BSD 2-Clause](https://img.shields.io/badge/BSD-2--Clause-AB2B28?style=flat-square&logo=freebsd&logoColor=white)
 ![Open Source](https://img.shields.io/badge/Open%20Source-Yes-3DA639?style=flat-square&logo=github&logoColor=white)
 
